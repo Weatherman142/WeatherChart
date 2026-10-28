@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[3]:
+# In[1]:
 
 
 import math
@@ -11,6 +11,7 @@ import datetime
 #%matplotlib inline
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import matplotlib.dates as mdates
 from metpy.plots import StationPlot #, sky_cover, current_weather
 from metpy.units import units
 
@@ -21,7 +22,7 @@ import modules.timeHandler as timeHandler
 
 # This block prompts the user for input and modifies it to ensure that the inputs are valid as often as possible.
 
-# In[4]:
+# In[2]:
 
 
 # Rounding is performed because the API can't handle precision higher than 4 places.
@@ -38,7 +39,7 @@ saveImage = True
 
 # This grabs the metadata for the specified point. These are the city, state, WFO office, and grid x and y for forecasts.
 
-# In[5]:
+# In[3]:
 
 
 # This URL grabs metadata for the given point.
@@ -56,7 +57,7 @@ gridYpoint = dataPoints['properties']['gridY']
 
 # This block collects and places it into a single variable for later use.
 
-# In[6]:
+# In[4]:
 
 
 # This grabs the hourly forecast information for the given grid point.
@@ -79,7 +80,7 @@ if(forecastSuccess):
 
 # Finds the closest stations to the gridpoint and sends the closest station on to the next block.
 
-# In[7]:
+# In[5]:
 
 
 # This grabs the list of the nearest stations to the grid point.
@@ -93,7 +94,7 @@ stationID = dataStations['features'][0]['properties']['stationIdentifier']
 
 # Collects the recent observations and sends it to a single variable.
 
-# In[8]:
+# In[6]:
 
 
 # Once the closest station has been found, get the observations from it.
@@ -105,7 +106,7 @@ dataStationHistLength = len(dataStationHist['features'])
 
 # Norwegian weather data.
 
-# In[9]:
+# In[7]:
 
 
 # This grabs the hourly forecast information for the given grid point.
@@ -123,7 +124,7 @@ if(useNorwegian):
 
 # Collects NDFD data, primarily for use in API outages.
 
-# In[10]:
+# In[8]:
 
 
 # If the hourly API call fails, then pull from the NDFD. Takes ~1.8 seconds to run.
@@ -135,7 +136,7 @@ if(not(forecastSuccess)):
     dataNDFD = URLhandler.URLcollectorDWML(api_URL, "NDFD data (XML)")
 
 
-# In[11]:
+# In[9]:
 
 
 if(not(forecastSuccess)):
@@ -168,7 +169,7 @@ if(not(forecastSuccess)):
 
 # After the above block, internet access is no longer required. If somewhere above fails, these cells will not execute.
 
-# In[12]:
+# In[10]:
 
 
 # Naming here makes it much easier to handle in the event I want to change the names.
@@ -187,7 +188,7 @@ precipTypesName = "precipType"
 
 # This section takes the variable with the forecast data and sends it to a handful of other lists, one for each needed variable.
 
-# In[13]:
+# In[11]:
 
 
 # Checks if there is data in the forecast. Needed because of year-change 503 error.
@@ -253,7 +254,7 @@ if(forecastSuccess):
 
 # Norwegian forecasting data.
 
-# In[14]:
+# In[12]:
 
 
 # With the NWS issue outlined in PNS 24-66 fixed, the Norwegian plotting will be depreciated in a future update.
@@ -292,7 +293,7 @@ if(useNorwegian):
 
 # Does similar to the above cell, but with observations instead, sending each to its respective list.
 
-# In[15]:
+# In[13]:
 
 
 # If the station has a null value for anything, it replaces with nan so math works.
@@ -356,7 +357,7 @@ for i in dataStationHist['features']:
 
 # Converts the winds from polar coordinates to Cartesian coordinates. MetPy takes in (u,v) to generate its wind barbs.
 
-# In[16]:
+# In[ ]:
 
 
 # Since the NWS returns forecasted wind directions as a set of letters, there needs to be a conversion into numerical values.
@@ -404,7 +405,6 @@ if(useNorwegian):
                                                (dfNorForecast[windSpeedName][i]))
     
 # ...while this loop calculates the x and y components of the historical wind data.
-#count2 = 0
 for j in range(len(dfHistory[windSpeedName])):
     # Checks to see if the type of the windSpeed is a float or a tuple to see if the operation has already been performed.
     if(type(dfHistory[windSpeedName][j]) != tuple):
@@ -416,7 +416,7 @@ for j in range(len(dfHistory[windSpeedName])):
 
 # Defines the heat index function then runs it on the forecast and observations.
 
-# In[17]:
+# In[15]:
 
 
 heatIndexList = []
@@ -424,33 +424,27 @@ heatIndexList = []
 # NDFD data already has a variable for apparent temperature.
 if(forecastSuccess):
     # Calculates the heat index for the forecast.
-    #count1 = 0
     for i in range(len(dfForecast[timeName])):
         heatIndexList.append(fLCalc.heatIndexCalculation(dfForecast[temperatureName][i], dfForecast[rhName][i]))
-        #count1 += 1
     dfForecast[heatIndexName] = heatIndexList
 
 if(useNorwegian):
     # Calculates the heat index for the Norwegian forecast.
     heatIndexList = []
-    #count1 = 0
     for i in range(len(dfNorForecast[timeName])):
         heatIndexList.append(fLCalc.heatIndexCalculation(dfNorForecast[temperatureName][i], dfNorForecast[rhName][i]))
-        #count1 += 1
     dfNorForecast[heatIndexName] = heatIndexList
 
 # Calculates the heat index for the historical data.
 heatIndexList = []
-#count2 = 0
 for i in range(len(dfHistory[timeName])):
     heatIndexList.append(fLCalc.heatIndexCalculation(float(dfHistory[temperatureName][i]), dfHistory[rhName][i]))
-    #count2 += 1
 dfHistory[heatIndexName] = heatIndexList
 
 
 # Defines the wind chill calculation and performs it on the forecasts and observations.
 
-# In[18]:
+# In[16]:
 
 
 windChillList = []
@@ -458,33 +452,29 @@ windChillList = []
 # NDFD data already has a variable for apparent temperature.
 if(forecastSuccess):
     # Goes through the forecast temperatures and wind speeds to find the future wind chills.
-    #count1 = 0
     for i in range(len(dfForecast[timeName])):
         windChillList.append(fLCalc.windChillCalculation(dfForecast[temperatureName][i], dfForecast[windSpeedName][i][2]))
-        #count1 += 1
     dfForecast[windChillName] = windChillList
     
 if(useNorwegian):
     # Goes through the forecast temperatures and wind speeds to find the future wind chills.
     windChillList = []
-    #count1 = 0
     for i in range(len(dfNorForecast[timeName])):
         windChillList.append(fLCalc.windChillCalculation(dfNorForecast[temperatureName][i], dfNorForecast[windSpeedName][i][2]))
-        #count1 += 1
     dfNorForecast[windChillName] = windChillList
 
 windChillList = []
 # Goes through the recent temperatures and wind speeds to find the past wind chills.
-#count2 = 0
 for i in range(len(dfHistory[timeName])):
+    # The 1.1507 is for converting to miles per hour.
     windChillList.append(fLCalc.windChillCalculation(dfHistory[temperatureName][i], dfHistory[windSpeedName][i][2]*1.1507))
-    #count2 += 1
+
 dfHistory[windChillName] = windChillList
 
 
 # The timestamps need to be parsed into a usable format for later usage. The current datetime and datetime of the UNIX epoch are found.
 
-# In[19]:
+# In[17]:
 
 
 # Parses put the timestamps into a more usable format if they are not already in timestamp type.
@@ -502,18 +492,12 @@ dfHistory[timeName] = timeHandler.timeParser(dfHistory[timeName])
 
 
 # This is used to calculate the offset that has to be applied to the rectangles to allow them to be charted.
-# Outputs the time in days since January 1, 1970 which is the date from which datetime calculates for the numeric equivalent.
-dateInitial = datetime.datetime(1970,1,1,0,0)
-dateCurrent = datetime.datetime.now()
-dateOffset = (dateCurrent - dateInitial).total_seconds()/86400
-
-# Sets the offset for various time zones here. This needs to be adjusted for DST.
-tzOffset = 6/24
+dateCurrent = datetime.datetime.now(datetime.UTC)
 
 
 # Clears the lists of nan values. Finds the lower and upper bounds for plotting. 
 
-# In[20]:
+# In[18]:
 
 
 # The upper and lower bounds are used to give enough clearance on the plot for the precip type boxes and the wind barbs.
@@ -577,14 +561,13 @@ ax.plot(dfHistory[timeName], dfHistory[windChillName], color='blue', **markerSty
 ax.plot(dfHistory[timeName], dfHistory[dewpointName], color='forestgreen', **markerStyle, linewidth=0)
 ax.plot(dfHistory[timeName], dfHistory[temperatureName], color='xkcd:pinkish red', **markerStyle, linewidth=0)
 
-#ax.scatter(x=dfHistory[timeName], y=dfHistory[dewpointName], color='forestgreen', marker=markerStyle, s=35)
-
 # The bounds of the plot are set as 2 days before now and the ending timestamp, and the upper and lower temp bounds.
 # The lower and upper bounds are the temperature mins and maxs, with a constant offset.
 if(forecastSuccess):
-    plt.axis([dateOffset - 1, dfForecast[timeName].iloc[-1], tempsLowerBound, tempsUpperBound])
+    plt.axis([dateCurrent - datetime.timedelta(days=1, hours=12), dfForecast[timeName].iloc[-1], tempsLowerBound, tempsUpperBound])
 else:
-    plt.axis([dateOffset - 1, NDFDtimestamp[-1], tempsLowerBound, tempsUpperBound])
+    plt.axis([dateCurrent - datetime.timedelta(days=1, hours=12), NDFDtimestamp[-1], tempsLowerBound, tempsUpperBound])
+
 # Adjustable sizing for the size and location of the precip bar at the top of the chart.
 # Also determines the location of the wind barbs. 
 # This keeps everything consistent between cities with different amounts of daily variation.
@@ -600,13 +583,10 @@ barbLength = 6
 # This draws the boxes for nighttime on the forecasted section of the plot.
 # Whether or not it is considered night is not available from the station observations.
 if(forecastSuccess):
-    #count1 = 0
     for i in range(len(dfForecast[timeName])):
         # The rectangle does not accept a datetime as a coordinate, so it has to be converted.
-        # dateOffset is the initial offset, in days since 1970. The current index has to be divided by 24 since it represents hours.
-        # The final addition of 6/24 accounts for the shift in time zones. Assumes Central.
-        dateOffsetRect = dateOffset + (i / 24) + tzOffset
-        
+        dateOffsetRect = mdates.date2num(dateCurrent + datetime.timedelta(hours=(i)))
+
         # Draws dark boxes on the plot hour by hour to signify nighttime.
         if(dfForecast[nightName][i] == False):
             ax.add_patch(patches.Rectangle((dateOffsetRect, -100), (1/24), 300, facecolor='gainsboro'))
@@ -615,20 +595,19 @@ if(forecastSuccess):
         # Sets the height of the precipitation box to the chance of precipitation.
         ax.add_patch(patches.Rectangle((dateOffsetRect, tempsUpperBound-pTypePlacement), (1/24), pTypeBarSize*dfForecast[popName][i], 
                                     facecolor=str(dfForecast[precipTypesName][i])))
-        
-        #count1 += 1
+    
 
 # This adds a line to the plot starting at the current time to show where the transition is from obs to forecast.
-ax.add_patch(patches.Rectangle((dateOffset + tzOffset, -100), (1/36), 300, facecolor='black'))
+ax.vlines(x=dateCurrent, ymin=-150, ymax=150, linewidth=1.5, color='black')
 
-ax.add_patch(patches.Rectangle((dateOffset - 2, 31.85), 10, 0.3, facecolor='skyblue'))
+# Line for freezing line.
+ax.hlines(y=32, xmin=dateCurrent - datetime.timedelta(days=2), xmax=dateCurrent + datetime.timedelta(days=10), linewidth=1, color='blue')
 
 # The wind barbs need to be graphed after the night boxes, otherwise they tend to get covered up.
 # This is the number of hours between wind barbs (n).
 hoursBetweenWind = 4
 # This specifically plots every nth wind barb that is forecasted.
 if(forecastSuccess):
-    #count2 = 0
     for j in range(len(dfForecast[timeName])):
         # Plots a wind barb every n units, which is equivalent to every 6 hours.
         if(j % hoursBetweenWind == 0):
@@ -636,10 +615,7 @@ if(forecastSuccess):
             stationplot = StationPlot(ax, dfForecast[timeName][j], tempsLowerBound+barbPlacement, clip_on=True, length=barbLength)
             # Generate and draw the wind bard with the specified wind speeds in u and v.
             stationplot.plot_barb(dfForecast[windSpeedName][j][0], dfForecast[windSpeedName][j][1])
-            
-        #count2 += 1
 else:
-    #count2 = 0
     for j in range(len(NDFDwinds)):
         # NDFD data is not hourly throughout the entire period.
         if(j <= 36):
@@ -648,14 +624,12 @@ else:
             hoursBetweenWind = 1
 
         # Plots a wind barb every n hours.
-        if(count2 % hoursBetweenWind == 0):
+        if(j % hoursBetweenWind == 0):
             # Creates and gives the plot the location and size.
             stationplot = StationPlot(ax, NDFDtimestamp[j], tempsLowerBound+barbPlacement, clip_on=True, length=barbLength)
             # Generate and draw the wind bard with the specified wind speeds in u and v.
             stationplot.plot_barb(NDFDwinds[j][0], NDFDwinds[j][1])
-            
-        count2 += 1
-        
+                    
 # This section plots the historical wind data for the last few days.
 # The timestamp is initialized to allow comparison. This allows the program to only plot the wind barbs every six hours.
 # This is needed since stations do not observe at the same intervals, meaning the barbs would otherwise be closer
@@ -690,7 +664,7 @@ ax.set_xlabel("Date of Forecast", **axis_kwargs)
 ax.set_ylabel("Temperature (°F)", **axis_kwargs)
 
 # This places the PType text on the graphic in the right place at the right size.
-plt.text(float(dateOffset)-(12/24), tempsUpperBound-pTextPlacement, 'Precip Type:', **title_kwargs)
+plt.text(mdates.date2num(dateCurrent)-(18/24), tempsUpperBound-pTextPlacement, 'Precip Type:', **axis_kwargs)
 
 # Enable the grid on the plot.
 ax.grid(True)
