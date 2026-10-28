@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
+# In[98]:
 
 
 import datetime
@@ -15,19 +15,21 @@ import modules.timeHandler as timeHandler
 import modules.darkMode as darkPlotting
 
 
-# In[2]:
+# In[99]:
 
 
-darkMode = True
+darkMode = False
 backgroundColor = "xkcd:dark"
 axisColor = "xkcd:light grey"
+
+plotDPI = 300
 
 timeName = 'timestamp'
 
 saveImage = True
 
 
-# In[4]:
+# In[100]:
 
 
 # This acquires the short-term DSCOVR data.
@@ -38,7 +40,7 @@ saveImage = True
 #dataDSCOVR = URLhandler.URLcollectorJSON(api_urlDSCOVR, "DSCOVR short-term")
 
 
-# In[5]:
+# In[101]:
 
 
 # This acquires the estimated Kp index. Not the same as the actual Kp index.
@@ -47,7 +49,7 @@ api_urlKP = "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
 dataKP = URLhandler.URLcollectorJSON(api_urlKP, "Kp index")
 
 
-# In[6]:
+# In[102]:
 
 
 # This acquires the real-time solar wind magnetometer data.
@@ -56,7 +58,7 @@ api_urlRTSWmag = "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json"
 dataRTSWmag = URLhandler.URLcollectorJSON(api_urlRTSWmag, "RTSW mag")
 
 
-# In[7]:
+# In[103]:
 
 
 # This acquires the real-time solar wind proton data.
@@ -65,7 +67,7 @@ api_urlRTSWwind = "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json"
 dataRTSWwind = URLhandler.URLcollectorJSON(api_urlRTSWwind, "RTSW wind")
 
 
-# In[8]:
+# In[104]:
 
 
 # This acquires the GOES X-ray data. Primary is usually GOES-18.
@@ -74,7 +76,7 @@ api_urlGOESxray = "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.
 dataGOESxray = URLhandler.URLcollectorJSON(api_urlGOESxray, "GOES X-ray")
 
 
-# In[9]:
+# In[105]:
 
 
 # This acquires the latest significant X-ray flares.
@@ -83,7 +85,7 @@ api_urlFlares = "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-
 dataFlares = URLhandler.URLcollectorJSON(api_urlFlares, "peak X-ray flares")
 
 
-# In[10]:
+# In[106]:
 
 
 # This acquires the proton flux data. Primary is usually GOES-18.
@@ -92,7 +94,7 @@ api_urlGOESproton = "https://services.swpc.noaa.gov/json/goes/primary/integral-p
 dataGOESproton = URLhandler.URLcollectorJSON(api_urlGOESproton, "GOES proton")
 
 
-# In[11]:
+# In[107]:
 
 
 # This acquires the low-energy proton data from ACE's EPAM instrument.
@@ -101,7 +103,7 @@ api_urlACEproton = "https://services.swpc.noaa.gov/json/ace/epam/ace_epam_5m.jso
 dataACEproton = URLhandler.URLcollectorJSON(api_urlACEproton, "ACE EPAM protons")
 
 
-# In[12]:
+# In[108]:
 
 
 # This acquires the Earth forecast from the WSA-Enlil model.
@@ -110,7 +112,7 @@ api_urlWSAenlil = "https://services.swpc.noaa.gov/json/enlil_time_series.json"
 dataWSAenlil = URLhandler.URLcollectorJSON(api_urlWSAenlil, "WSA Enlil forecast")
 
 
-# In[13]:
+# In[109]:
 
 
 # This acquires the OVATION auroral model data. Currently an optional plot due to processing time.
@@ -121,7 +123,7 @@ if(processAurora):
     dataAurora = URLhandler.URLcollectorJSON(api_urlAurora, "OVATION auroral data")
 
 
-# In[14]:
+# In[110]:
 
 
 # Processes the minutely Kp data.
@@ -141,7 +143,7 @@ for i in dataKP:
     count02 += 1
 
 
-# In[15]:
+# In[111]:
 
 
 # Processes the minutely magnetometer data from either SOLAR-1 or ACE, depending on which is selected.
@@ -196,7 +198,7 @@ if(RTSWmagDataframe[timeName][0] == None):
             count03 += 1
 
 
-# In[16]:
+# In[112]:
 
 
 # Processes the minutely proton data from either DSCOVR or ACE, depending on which is selected above.
@@ -249,7 +251,7 @@ if(RTSWwindDataframe[timeName][0] == None):
             count04 += 1
 
 
-# In[17]:
+# In[113]:
 
 
 # Processes the GOES X-ray data.
@@ -278,7 +280,7 @@ for i in dataGOESxray:
         count05 += 1
 
 
-# In[18]:
+# In[114]:
 
 
 # Processes the significant flares over the last 7 days.
@@ -312,7 +314,7 @@ for i in dataFlares:
         count08 += 1
 
 
-# In[19]:
+# In[115]:
 
 
 # Processes the GOES proton flux data.
@@ -345,7 +347,7 @@ for i in dataGOESproton:
         count06 += 1
 
 
-# In[20]:
+# In[116]:
 
 
 # Processes the ACE low-energy proton flux.
@@ -378,7 +380,7 @@ for i in dataACEproton:
     count07 += 1
 
 
-# In[21]:
+# In[117]:
 
 
 # Processes the WSA-Enlil model data.
@@ -399,7 +401,7 @@ for i in dataWSAenlil:
     count09 += 1
 
 
-# In[22]:
+# In[118]:
 
 
 # Processes the auroral data per the OVATION model.
@@ -423,7 +425,7 @@ if(processAurora):
         count20 += 1
 
 
-# In[23]:
+# In[119]:
 
 
 # Parse the timestamps into the correct format for plotting.
@@ -439,14 +441,10 @@ if(flaresLen > 0): # This list can be zero in times of quiet solar conditions.
     flaresDataframe['maxTime'] = timeHandler.timeParser(flaresDataframe['maxTime'])
     
 # This is used to calculate the offset that has to be applied to the rectangles to allow them to be charted.
-# Outputs the time in days since January 1, 1970 which is the date from which datetime calculates for the numeric equivalent.
-# Technically, from 18Z December 31, 1969 due to time zones. Will need to be adjusted for DST.
-dateInitial = datetime.datetime(1969,12,31,19,0)
-dateCurrent = datetime.datetime.now()
-dateOffset = (dateCurrent - dateInitial).total_seconds()/86400
+dateCurrent = datetime.datetime.now(datetime.UTC)
 
 
-# In[24]:
+# In[ ]:
 
 
 # Calculates the approximate conditions that are currently hitting Earth.
@@ -454,17 +452,16 @@ dateOffset = (dateCurrent - dateInitial).total_seconds()/86400
 distanceSOLAR1 = 1500000
 
 # Outputs time in days and minutes using latest solar wind speed data.
-timeToArrival = (distanceSOLAR1 / RTSWwindDataframe['speed'][0]) / (24*60*60)
-timeToArrivalMinutes = round(timeToArrival * (24 * 60))
-#print(timeToArrival)
-#print(timeToArrivalMinutes)
+timeToArrivalMinutes = round((distanceSOLAR1 / RTSWwindDataframe['speed'][0]) / 60)
+timeToArrivalDays = floor((distanceSOLAR1 / RTSWwindDataframe['speed'][0]) / (24*60*60))
+timeToArrivalDelta = datetime.timedelta(days=timeToArrivalDays, minutes=timeToArrivalMinutes)
 
 
-# In[ ]:
+# In[130]:
 
 
 # Plots SOLAR-1/ACE 1-minute magnetometer and proton data.
-plt.rcParams["figure.dpi"] = 300
+plt.rcParams["figure.dpi"] = plotDPI
 fig, (ax1, ax2, ax3, ax4, ax5) = plt.subplots(5, figsize=(10,15))
 
 # Sets the plot color to a darker value. Mainly useful at night.
@@ -477,14 +474,14 @@ else:
     centerbtColor = 'black'
 
 # Bolded centerline for the magnetometer 0 nT mark.
-ax1.hlines(y=0, xmin=0, xmax=dateOffset, linewidth=1, color=centerbtColor)
+ax1.hlines(y=0, xmin=0, xmax=dateCurrent, linewidth=1, color=centerbtColor)
 
 # Mark out the different geomagnetic categories (G1-G5).
-ax5.hlines(y=4.5, xmin=0, xmax=dateOffset, linewidth=1.5, color='yellow')
-ax5.hlines(y=5.5, xmin=0, xmax=dateOffset, linewidth=1.5, color='gold')
-ax5.hlines(y=6.5, xmin=0, xmax=dateOffset, linewidth=1.5, color='orange')
-ax5.hlines(y=7.5, xmin=0, xmax=dateOffset, linewidth=1.5, color='orangered')
-ax5.hlines(y=8.80, xmin=0, xmax=dateOffset, linewidth=2, color='red')
+ax5.hlines(y=4.5, xmin=0, xmax=dateCurrent, linewidth=1.5, color='yellow')
+ax5.hlines(y=5.5, xmin=0, xmax=dateCurrent, linewidth=1.5, color='gold')
+ax5.hlines(y=6.5, xmin=0, xmax=dateCurrent, linewidth=1.5, color='orange')
+ax5.hlines(y=7.5, xmin=0, xmax=dateCurrent, linewidth=1.5, color='orangered')
+ax5.hlines(y=8.80, xmin=0, xmax=dateCurrent, linewidth=2, color='red')
 
 # The order of these plots matter for layering.
 ax1.plot(RTSWmagDataframe[timeName], RTSWmagDataframe['bx'], color='magenta', linewidth=0.75)
@@ -529,6 +526,12 @@ tempHigh = np.power(float(10), ceil(np.log10(max([i for i in RTSWwindDataframe['
 tempLow = np.power(float(10), floor(np.log10(min([i for i in RTSWwindDataframe['temps'][:minutesPlotted] if i is not None]))))
 tempLimit = [tempLow, tempHigh]
 
+ax1.grid(True)
+ax2.grid(True)
+ax3.grid(True)
+ax4.grid(True)
+ax5.grid(True)
+
 # Set the actual bounds of each plot.
 plt.setp(ax1, xlim=RTSWtimeLimit, ylim=magLimitL) # Magnetic (nT)
 plt.setp(ax2, xlim=RTSWtimeLimit, ylim=densityLimit) # Density (cm^-3) 
@@ -538,16 +541,11 @@ plt.setp(ax5, xlim=RTSWtimeLimit, ylim=[0, 10]) #Kp index
 
 
 # Draw lines at the estimated solar wind parameters arriving at Earth now.
-ax1.vlines(x=dateOffset-timeToArrival, ymin=magLimitL[0], ymax=magLimitL[1], linewidth=1.5, color='g')
-ax2.vlines(x=dateOffset-timeToArrival, ymin=densityLimit[0], ymax=densityLimit[1], linewidth=1.5, color='g')
-ax3.vlines(x=dateOffset-timeToArrival, ymin=speedLimit[0], ymax=speedLimit[1], linewidth=1.5, color='g')
-ax4.vlines(x=dateOffset-timeToArrival, ymin=tempLimit[0], ymax=tempLimit[1], linewidth=1.5, color='g')
+ax1.vlines(x=dateCurrent-timeToArrivalDelta, ymin=magLimitL[0], ymax=magLimitL[1], linewidth=1.5, color='g')
+ax2.vlines(x=dateCurrent-timeToArrivalDelta, ymin=densityLimit[0], ymax=densityLimit[1], linewidth=1.5, color='g')
+ax3.vlines(x=dateCurrent-timeToArrivalDelta, ymin=speedLimit[0], ymax=speedLimit[1], linewidth=1.5, color='g')
+ax4.vlines(x=dateCurrent-timeToArrivalDelta, ymin=tempLimit[0], ymax=tempLimit[1], linewidth=1.5, color='g')
 
-ax1.grid(True)
-ax2.grid(True)
-ax3.grid(True)
-ax4.grid(True)
-ax5.grid(True)
 
 # '$' applies math script styling to the labels.
 ax1.set_title(RTSWmagDataframe['source'][0] + " data as of " + str(RTSWmagDataframe[timeName][0]) + "Z\n" + \
@@ -559,7 +557,7 @@ ax4.set_ylabel("Temperature ($K$)")
 ax5.set_ylabel("Planetary Kp Index")
 ax5.set_xlabel("Time of Observation (UTC)")
 
-fig.autofmt_xdate()
+#fig.autofmt_xdate()
 
 if(saveImage):
     plt.savefig("images/magnetometer.png", bbox_inches="tight")
@@ -567,11 +565,11 @@ else:
     plt.show()
 
 
-# In[32]:
+# In[122]:
 
 
 # Plots GOES X-ray data.
-plt.rcParams["figure.dpi"] = 300
+plt.rcParams["figure.dpi"] = plotDPI
 fig, ax = plt.subplots(figsize=(10, 6))
 
 # Sets the plot color to a darker value. Mainly useful at night.
@@ -581,10 +579,10 @@ if(darkMode):
 
 # Lines for M- (black or white) and X- (red) class X-ray flares.
 if(not darkMode):
-    ax.hlines(y=0.00001, xmin=0, xmax=dateOffset+1, linewidth=1, color='black')
+    ax.hlines(y=0.00001, xmin=0, xmax=dateCurrent, linewidth=1, color='black')
 else:
-    ax.hlines(y=0.00001, xmin=0, xmax=dateOffset+1, linewidth=1, color='white')
-ax.hlines(y=0.0001, xmin=0, xmax=dateOffset+1, linewidth=2, color='red')
+    ax.hlines(y=0.00001, xmin=0, xmax=dateCurrent, linewidth=1, color='white')
+ax.hlines(y=0.0001, xmin=0, xmax=dateCurrent, linewidth=2, color='red')
 
 ax.plot(GOESxrayDataframe[timeName], GOESxrayDataframe['short'], color='mediumblue')
 ax.plot(GOESxrayDataframe[timeName], GOESxrayDataframe['long'], color='orange')
@@ -625,7 +623,7 @@ else:
     plt.show()
 
 
-# In[ ]:
+# In[123]:
 
 
 # Plots ACE proton flux data.
@@ -674,6 +672,8 @@ ax.set_yscale('log')
 
 ax.grid(True)
 
+fig.autofmt_xdate()
+
 ax.set_title("ACE Low-Energy Proton Flux (EPAM)")
 ax.set_xlabel("Time of Observation (UTC)")
 ax.set_ylabel("Flux ($particles/m^2*s^1*sr$ or pfu)")
@@ -684,7 +684,7 @@ else:
     plt.show()
 
 
-# In[ ]:
+# In[124]:
 
 
 # Plots GOES proton flux data.
@@ -716,13 +716,15 @@ plt.setp(ax, xlim=[GOESprotonDataframe[timeName][GOESprotonLen-obsPlottedProton]
              ylim=[0.01, protonBound])
 
 # Sets the lines for the SWPC's warning (S1) and the S4 criteria.
-ax.hlines(y=10, xmin=0, xmax=dateOffset+1, linewidth=1.5, color='salmon', linestyles='dashed')
-ax.hlines(y=10000, xmin=0, xmax=dateOffset+1, linewidth=2.5, color='r')
+ax.hlines(y=10, xmin=0, xmax=dateCurrent, linewidth=1.5, color='salmon', linestyles='dashed')
+ax.hlines(y=10000, xmin=0, xmax=dateCurrent, linewidth=2.5, color='r')
 
 # Sets the y-scale to logarithmic.
 ax.set_yscale('log')
 
 ax.grid(True)
+
+fig.autofmt_xdate()
 
 ax.set_title("GOES Proton Flux")
 ax.set_xlabel("Time of Observation (UTC)")
@@ -734,7 +736,7 @@ else:
     plt.show()
 
 
-# In[ ]:
+# In[125]:
 
 
 plt.rcParams["figure.dpi"] = 300
@@ -760,7 +762,7 @@ ax2.set_ylabel("Speed ($km/s$)")
 ax2.set_xlabel("Time of Observation (UTC)")
 
 
-# In[30]:
+# In[126]:
 
 
 if(processAurora):
@@ -772,7 +774,7 @@ if(processAurora):
     plt.setp(ax, xlim=[-180,180], ylim=[30,90])
 
 
-# In[31]:
+# In[127]:
 
 
 if(saveImage):

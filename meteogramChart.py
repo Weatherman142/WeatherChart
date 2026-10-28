@@ -8,13 +8,16 @@ import numpy as np
 import pandas as pd
 # %matplotlib inline
 import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import matplotlib.dates as mdates
+
 
 import modules.URLhandler as URLhandler
 import modules.timeHandler as timeHandler
 import modules.darkMode as darkPlotting
 
 
-# In[2]:
+# In[45]:
 
 
 # Rounding is performed because the NWS API can't handle precision higher than 4 places.
@@ -40,12 +43,13 @@ lon = -93.61990
 placeName = " for " + str(round(lat, 3)) + "°, " + str(round(lon, 3)) + "°"
 
 saveImage = True
-dpiValue = 200
+plotDPI = 300
 
 # Dark mode control settings.
-darkMode = True
+darkMode = False
 backgroundColor = "xkcd:dark"
 axisColor = "xkcd:light grey"
+legendSetting = ((0, -0.55), 6, backgroundColor, axisColor)
 
 
 # In[3]:
@@ -140,6 +144,20 @@ ARPEGEname = "arpege_seamless"
 # In[6]:
 
 
+#"dwd_icon_eps_ensemble_mean_seamless,ncep_gefs_ensemble_mean_seamless,ecmwf_ifs025_ensemble_mean,google_weathernext2_ensemble_mean"
+
+ICONensName = "dwd_icon_eps_ensemble_mean_seamless"
+
+GEFSname = "ncep_gefs_ensemble_mean_seamless"
+
+ECMWFensName = "ecmwf_ifs025_ensemble_mean"
+
+GDMIname = "google_weathernext2_ensemble_mean"
+
+
+# In[47]:
+
+
 # Sets up the URL with the requested variables.
 # Base of the URL used for the OpenMeteo API.
 api_URL_base = "https://api.open-meteo.com/v1/forecast"
@@ -155,28 +173,34 @@ SRH3variableUnits = "&wind_speed_unit=ms"
 SRH1variableUnits = "&wind_speed_unit=ms"
 
 # Enter in the number of forecast days. Must be an integer between 1 and 16.
-forecastDays = str(int(16))
+forecastDays = int(9)
+if(forecastDays <= 4):
+    daysPerTick = forecastDays/8
+elif (forecastDays > 4 and forecastDays <= 10):
+    daysPerTick = 1
+else:
+    daysPerTick = 2
 
 # Sets the latitude and longitude.
 urlLatLon = "?latitude=" + str(lat) + "&longitude=" + str(lon)
 
 # Combines the above variables.
-api_URL_forecasting = api_URL_base + urlLatLon + variableNames + variableUnits + "&forecast_days=" + forecastDays
-api_URL_forecasting_SRH3 = api_URL_base + urlLatLon + SRH3variableNames + SRH3variableUnits + "&forecast_days=" + forecastDays
-api_URL_forecasting_SRH1 = api_URL_base + urlLatLon + SRH1variableNames + SRH1variableUnits + "&forecast_days=" + forecastDays
+api_URL_forecasting = api_URL_base + urlLatLon + variableNames + variableUnits + "&forecast_days=" + str(forecastDays)
+api_URL_forecasting_SRH3 = api_URL_base + urlLatLon + SRH3variableNames + SRH3variableUnits + "&forecast_days=" + str(forecastDays)
+api_URL_forecasting_SRH1 = api_URL_base + urlLatLon + SRH1variableNames + SRH1variableUnits + "&forecast_days=" + str(forecastDays)
 
 
-# In[7]:
+# In[48]:
 
 
 # Unified model collection system.
-modelList = ','.join([GFSname, HRRRname, NBMname, GFS_GCname, ECMWFname, ECMWF_AIname, GDPSname, RDPSname, HRDPSname, ICONname, UKMETname, BOMname, KMAname, ARPEGEname])
+modelList = ','.join([GFSname, HRRRname, NBMname, GFS_GCname, ECMWFname, ECMWF_AIname, GDPSname, RDPSname, HRDPSname, ICONname, UKMETname, BOMname, KMAname, ARPEGEname]) #, ICONensName, GEFSname, ECMWFensName, GDMIname])
 api_URL_total = api_URL_forecasting + "&models=" + modelList
 
 dataModels = URLhandler.URLcollectorJSON(api_URL_total, 'all models')
 
 
-# In[8]:
+# In[49]:
 
 
 # Storm-relative helicity (0-3 km) data acquistion.
@@ -185,7 +209,7 @@ api_URL_SRH3 = api_URL_forecasting_SRH3 + "&models=" + ','.join([ECMWFname, GFSn
 dataSRH3 = URLhandler.URLcollectorJSON(api_URL_SRH3, "SRH3 forecast data")
 
 
-# In[9]:
+# In[50]:
 
 
 # Storm-relative helicity (0-1 km) data acquistion.
@@ -194,19 +218,19 @@ api_URL_SRH1 = api_URL_forecasting_SRH1 + "&models="+GFSname+","+HRRRname+","+GE
 dataSRH1 = URLhandler.URLcollectorJSON(api_URL_SRH1, "SRH1 forecast data")
 
 
-# In[10]:
+# In[51]:
 
 
 print("Data downloaded.")
 
 
-# In[11]:
+# In[52]:
 
 
 dataLength = max(len(dataModels['hourly']['time']), len(dataSRH1['hourly']['time']), len(dataSRH3['hourly']['time']))
 
 
-# In[12]:
+# In[53]:
 
 
 # Common dictionary format for all forecasts.
@@ -276,11 +300,16 @@ KMAdataframe = pd.DataFrame(dictForecast)
 
 ARPEGEdataframe = pd.DataFrame(dictForecast)
 
+ICONensDataframe = pd.DataFrame(dictForecast)
+GEFSname = pd.DataFrame(dictForecast)
+ECMWFensName = pd.DataFrame(dictForecast)
+GDMIname = pd.DataFrame(dictForecast)
+
 # Used for the mean of the variables.
 meanDataframe = pd.DataFrame(dictForecast)
 
 
-# In[13]:
+# In[54]:
 
 
 # Severe parameter calculation (SRH, EHI, LCL, STP).
@@ -372,7 +401,7 @@ def SRH1calculator(SRH1dataframe):
                     (vector950925SR[1] * vector950925diff[0] - vector950925SR[0] * vector950925diff[1]) + \
                     (vector925900SR[1] * vector925900diff[0] - vector925900SR[0] * vector925900diff[1])
         
-        # Appends this timestep's SRH3 value to the list used for plotting.
+        # Appends this timestep's SRH1 value to the list used for plotting.
         SRH1valueList.append(SRH1total)
 
     return SRH1valueList
@@ -447,7 +476,7 @@ def STPcalculator(dataFrameIn):
     return STPvalueList
 
 
-# In[14]:
+# In[55]:
 
 
 # DataFrameManager function and related functions.
@@ -554,14 +583,28 @@ def SRH1frameManager(dataFrameIn, dataFrameOut, modelName):
     return dataFrameOut
 
 
-# In[15]:
+# In[ ]:
+
+
+# All of the plots here have a few common attributes, so a function is useful.
+def plotFormatter (i):
+    i.grid(True)
+    # Sets the system to plot every n days or multiples of days.
+    i.xaxis.set_major_locator(ticker.MultipleLocator(daysPerTick))
+    # Set how the dates should be plotted along the bottom of each plot.
+    i.xaxis.set_major_formatter(mdates.DateFormatter('%D %HZ'))
+
+    return i
+
+
+# In[57]:
 
 
 linewidth = 0.80
 NBMlinewidth = 1.25
 
 
-# In[16]:
+# In[58]:
 
 
 # NOAA model data (GFS, GFS_GC, HRRR, NBM) processing.
@@ -588,8 +631,8 @@ GFS_GCdataframe[linewidthName] = linewidth
 
 if(('temperature_2m_' + HRRRname) in dataModels['hourly']):
     HRRRdataframe = dataFrameManager(dataModels, HRRRdataframe, HRRRname)
-    #HRRRdataframe = SRH3frameManager(dataSRH3, HRRRdataframe, HRRRname)
-    #HRRRdataframe = SRH1frameManager(dataSRH1, HRRRdataframe, HRRRname)
+    HRRRdataframe = SRH3frameManager(dataSRH3, HRRRdataframe, HRRRname)
+    HRRRdataframe = SRH1frameManager(dataSRH1, HRRRdataframe, HRRRname)
     HRRRdataframe[timeName] = timeHandler.timeParser(HRRRdataframe[timeName])
     HRRRdataframe[modelName] = "HRRR"
     HRRRdataframe[colorName] = "forestgreen"
@@ -603,7 +646,7 @@ if(('temperature_2m_' + NBMname) in dataModels['hourly']):
 NBMdataframe[linewidthName] = NBMlinewidth
 
 
-# In[17]:
+# In[59]:
 
 
 # European Centre for Medium-Range Forecast model data (ECMWF, ECMWF_AI) processing.
@@ -623,7 +666,7 @@ if(('temperature_2m_' + ECMWF_AIname) in dataModels['hourly']):
 ECMWF_AIdataframe[linewidthName] = linewidth
 
 
-# In[18]:
+# In[60]:
 
 
 # Environment Canada model data (GDPS, RDPS, HDRPS) processing.
@@ -650,7 +693,7 @@ if(('temperature_2m_' + HRDPSname) in dataModels['hourly']):
 HRDPSdataframe[linewidthName] = linewidth
 
 
-# In[19]:
+# In[61]:
 
 
 # DWD model data (ICON) processing.
@@ -664,7 +707,7 @@ if(('temperature_2m_' + ICONname) in dataModels['hourly']):
 ICONdataframe[linewidthName] = linewidth
 
 
-# In[20]:
+# In[62]:
 
 
 # UK Met Office model data (UKMET) processing.
@@ -678,7 +721,7 @@ if(('temperature_2m_' + UKMETname) in dataModels['hourly']):
 UKMETdataframe[linewidthName] = linewidth
 
 
-# In[21]:
+# In[63]:
 
 
 # Bureau of Meteorology model data (BOM) processing.
@@ -690,7 +733,7 @@ if(('temperature_2m_' + BOMname) in dataModels['hourly']):
 BOMdataframe[linewidthName] = linewidth
 
 
-# In[22]:
+# In[64]:
 
 
 # Korean Meteorological Agency model data (KMA) processing.
@@ -702,7 +745,7 @@ if(('temperature_2m_' + KMAname) in dataModels['hourly']):
 KMAdataframe[linewidthName] = linewidth
 
 
-# In[23]:
+# In[65]:
 
 
 # Meteo-France model data (ARPEGE) processing.
@@ -715,7 +758,7 @@ if(('temperature_2m_' + ARPEGEname) in dataModels['hourly']):
 ARPEGEdataframe[linewidthName] = linewidth
 
 
-# In[24]:
+# In[66]:
 
 
 # Sets up the timestamps, model name, color, and linewidth for the mean plots.
@@ -727,7 +770,7 @@ meanDataframe[linewidthName] = NBMlinewidth
 meanMarkerStyle = dict(marker='.', markersize=meanDataframe[linewidthName][0]*2, linewidth=0, color=meanDataframe[colorName][0])
 
 
-# In[25]:
+# In[67]:
 
 
 # Sets which models are plotted and in what order.
@@ -770,7 +813,7 @@ variableList = (temperatureName,
                 STPname)
 
 
-# In[26]:
+# In[68]:
 
 
 # Finds the mean of all of the variables for each time step.
@@ -795,17 +838,17 @@ meanDataframe[rainTotalName]   = np.cumsum(meanDataframe[rainName])
 meanDataframe[snowTotalName]   = np.cumsum(meanDataframe[snowName])
 
 
-# In[27]:
+# In[69]:
 
 
 print("Data processed.")
 
 
-# In[ ]:
+# In[70]:
 
 
 # Plots temperature, dew point, apparent temperature, relative humidity, and cloud cover.
-plt.rcParams["figure.dpi"] = dpiValue
+plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3, ax4, ax5) = plt.subplots(5, figsize=(10,15))
 
@@ -845,14 +888,6 @@ for i in dataFrameList:
     ax5.plot(i[timeName], i[cloudCoverName], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
 ax5.plot(meanDataframe[timeName], meanDataframe[cloudCoverName], **meanMarkerStyle, label=meanDataframe[modelName][0])
 
-
-# Enables gridding.
-ax1.grid(True)
-ax2.grid(True)
-ax3.grid(True)
-ax4.grid(True)
-ax5.grid(True)
-
 # Sets y-labels and title.
 ax1.set_title("Temperature and Dew Point" + placeName)
 ax1.set_ylabel("Temperature (°F)")
@@ -860,19 +895,30 @@ ax2.set_ylabel("Dew Point (°F)")
 ax3.set_ylabel("Apparent Temperature (°F)")
 ax4.set_ylabel("Relative Humidity (%)")
 ax5.set_ylabel("Cloud Cover (%)")
+ax5.set_xlabel("Time of Forecast (UTC)")
+
+
+# Iteratively grids then sets the plot to a normal amount of days per tick.
+# Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
+for i in (ax1, ax2, ax3, ax4, ax5):
+    plotFormatter(i)
+
+# For the relative humidity and cloud cover plots, set the ticks to occur every 20%.
+ax4.yaxis.set_major_locator(ticker.MultipleLocator(20))
+ax5.yaxis.set_major_locator(ticker.MultipleLocator(20))
 
 # Adjust the bounds of the plot to make it consistent.
 plt.setp(ax1, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
 plt.setp(ax2, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
 plt.setp(ax3, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax4, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]], ylim=[-5, 105])
-plt.setp(ax5, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]], ylim=[-5, 105])
+plt.setp(ax4, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]], ylim=[0, 100])
+plt.setp(ax5, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]], ylim=[0, 100])
 
 # Sets the legend and size of it.
 if(darkMode):
-    ax5.legend(loc=(0, -0.5), ncol=6, facecolor=backgroundColor, labelcolor=axisColor)
+    ax5.legend(loc=legendSetting[0], ncol=legendSetting[1], facecolor=backgroundColor, labelcolor=axisColor)
 else:
-    ax5.legend(loc=(0, -0.5), ncol=6)
+    ax5.legend(loc=legendSetting[0], ncol=legendSetting[1])
 
 if(saveImage):
     plt.savefig("images/thermo.png", bbox_inches="tight")
@@ -880,11 +926,11 @@ else:
     plt.show()
 
 
-# In[ ]:
+# In[71]:
 
 
 # Plots wind speed, wind gust, wind direction, and sea-level pressure.
-plt.rcParams["figure.dpi"] = dpiValue
+plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3) = plt.subplots(3, figsize=(10,9))
 
@@ -911,23 +957,29 @@ for i in dataFrameList:
     ax3.plot(i[timeName], i[pressureMSLname], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
 ax3.plot(meanDataframe[timeName], meanDataframe[pressureMSLname], **meanMarkerStyle)
 
-ax1.grid(True)
-ax2.grid(True)
-ax3.grid(True)
-
 ax1.set_title("Wind Forecast Data" + placeName)
-ax1.set_ylabel("Wind Speed/Gusts (mph)")
+ax1.set_ylabel("Wind Speed/Gusts ($mph$)")
 ax2.set_ylabel("Wind Direction (°)")
-ax3.set_ylabel("Sea-Level Pressure (hPa)")
+ax3.set_ylabel("Sea-Level Pressure ($hPa$)")
+ax3.set_xlabel("Time of Forecast (UTC)")
+
+
+# Iteratively grids then sets the plot to a normal amount of days per tick.
+# Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
+for i in (ax1, ax2, ax3):
+    plotFormatter(i)
+
+# Set the major ticks for the wind plot for every 90°.
+ax2.yaxis.set_major_locator(ticker.MultipleLocator(90))
 
 plt.setp(ax1, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
 plt.setp(ax2, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]], ylim=[0, 360])
 plt.setp(ax3, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
 
 if(darkMode):
-    ax3.legend(loc=(0, -0.5), ncol=6, facecolor=backgroundColor, labelcolor=axisColor)
+    ax3.legend(loc=legendSetting[0], ncol=legendSetting[1], facecolor=backgroundColor, labelcolor=axisColor)
 else:
-    ax3.legend(loc=(0, -0.5), ncol=6)
+    ax3.legend(loc=legendSetting[0], ncol=legendSetting[1])
 
 if(saveImage):
     plt.savefig("images/wind.png", bbox_inches="tight")
@@ -935,11 +987,11 @@ else:
     plt.show()
 
 
-# In[ ]:
+# In[72]:
 
 
 # Plots rainfall, snowfall, rain accumulation, and snow accumulation.
-plt.rcParams["figure.dpi"] = dpiValue
+plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3, ax4) = plt.subplots(4, figsize=(10,12))
 
@@ -970,27 +1022,24 @@ for i in dataFrameList:
     ax4.plot(i[timeName], i[snowTotalName], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
 ax4.plot(meanDataframe[timeName], meanDataframe[snowTotalName], **meanMarkerStyle, label=meanDataframe[modelName][0])
 
-# Enables grids.
-ax1.grid(True)
-ax2.grid(True)
-ax3.grid(True)
-ax4.grid(True)
-
 ax1.set_title("Precipitation Totals" + placeName)
-ax1.set_ylabel("Rain Rate (in/hr)")
-ax2.set_ylabel("Snow Rate (in/hr)")
-ax3.set_ylabel("Rain Total (inches)")
-ax4.set_ylabel("Snow Total (inches)")
+ax1.set_ylabel("Rain Rate ($in/hr$)")
+ax2.set_ylabel("Snow Rate ($in/hr$)")
+ax3.set_ylabel("Rain Total ($inches$)")
+ax4.set_ylabel("Snow Total ($inches$)")
+ax4.set_xlabel("Time of Forecast (UTC)")
 
-plt.setp(ax1, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax2, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax3, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax4, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
+
+# Iteratively grids then sets the plot to a normal amount of days per tick.
+# Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
+for i in (ax1, ax2, ax3, ax4):
+    plotFormatter(i)
+    plt.setp(i, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
 
 if(darkMode):
-    ax4.legend(loc=(0, -0.5), ncol=6, facecolor=backgroundColor, labelcolor=axisColor)
+    ax4.legend(loc=legendSetting[0], ncol=legendSetting[1], facecolor=backgroundColor, labelcolor=axisColor)
 else:
-    ax4.legend(loc=(0, -0.5), ncol=6)
+    ax4.legend(loc=legendSetting[0], ncol=legendSetting[1])
 
 if(saveImage):
     plt.savefig("images/precip.png", bbox_inches="tight")
@@ -998,11 +1047,11 @@ else:
     plt.show()
 
 
-# In[38]:
+# In[73]:
 
 
 # Plots CAPE, CIN, SRH1, SRH3, LCL height, EHI, and STP.
-plt.rcParams["figure.dpi"] = dpiValue
+plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3, ax4, ax5, ax6, ax7) = plt.subplots(7, figsize=(10,21))
 
@@ -1019,7 +1068,7 @@ for i in dataFrameList:
 ax1.plot(meanDataframe[timeName], meanDataframe[CAPEname], **meanMarkerStyle)
 
 # Plots Convective Inhibition (CIN).
-markerStyle = dict(marker='.', markersize=4, linewidth=0)
+#markerStyle = dict(marker='.', markersize=4, linewidth=0)
 for i in dataFrameList:
     ax2.plot(i[timeName], i[CINname], color=i[colorName][0], linewidth=i[linewidthName][0])
 ax2.plot(meanDataframe[timeName], meanDataframe[CINname], **meanMarkerStyle)
@@ -1049,35 +1098,28 @@ for i in dataFrameList:
     ax7.plot(i[timeName], i[STPname], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
 ax7.plot(meanDataframe[timeName], meanDataframe[STPname], **meanMarkerStyle, label=meanDataframe[modelName][0])
 
-ax1.grid(True)
-ax2.grid(True)
-ax3.grid(True)
-ax4.grid(True)
-ax5.grid(True)
-ax6.grid(True)
-ax7.grid(True)
-
 ax1.set_title("Severe Forecast Data" + placeName)
-ax1.set_ylabel("CAPE (J/kg)")
-ax2.set_ylabel("CIN (J/kg)")
-ax3.set_ylabel("SRH1 (m^2/s^2)")
-ax4.set_ylabel("SRH3 (m^2/s^2)")
-ax5.set_ylabel("LCL Height (m)")
+ax1.set_ylabel("CAPE ($J/kg$)")
+ax2.set_ylabel("CIN ($J/kg$)")
+ax3.set_ylabel("SRH1 ($m^2/s^2$)")
+ax4.set_ylabel("SRH3 ($m^2/s^2$)")
+ax5.set_ylabel("LCL Height ($m$)")
 ax6.set_ylabel("Energy-Helicity Index")
 ax7.set_ylabel("Significant Tornado")
+ax7.set_xlabel("Time of Forecast (UTC)")
 
-plt.setp(ax1, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax2, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax3, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax4, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax5, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax6, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
-plt.setp(ax7, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
+
+# Iteratively grids then sets the plot to a normal amount of days per tick.
+# Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
+# This specific loop also sets the bounds since all are the default.
+for i in (ax1, ax2, ax3, ax4, ax5, ax6, ax7):
+    plotFormatter(i)
+    plt.setp(i, xlim=[GFSdataframe[timeName].iloc[0], GFSdataframe[timeName].iloc[-1]])
 
 if(darkMode):
-    ax7.legend(loc=(0, -0.5), ncol=6, facecolor=backgroundColor, labelcolor=axisColor)
+    ax7.legend(loc=legendSetting[0], ncol=legendSetting[1], facecolor=backgroundColor, labelcolor=axisColor)
 else:
-    ax7.legend(loc=(0, -0.5), ncol=6)
+    ax7.legend(loc=legendSetting[0], ncol=legendSetting[1])
 
 if(saveImage):
     plt.savefig("images/severe.png", bbox_inches="tight")
@@ -1085,11 +1127,11 @@ else:
     plt.show()
 
 
-# In[32]:
+# In[34]:
 
 
 if(saveImage):
-    print("Images saved to /images as precip.png, severe.png, thermo.png, and wind.png.")
+    print("Images saved to /images/ as precip.png, severe.png, thermo.png, and wind.png.")
 
 
 # In[ ]:
