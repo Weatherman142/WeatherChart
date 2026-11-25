@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
+# In[37]:
 
 
 import math
@@ -22,7 +22,7 @@ import modules.timeHandler as timeHandler
 
 # This block prompts the user for input and modifies it to ensure that the inputs are valid as often as possible.
 
-# In[2]:
+# In[38]:
 
 
 # Rounding is performed because the API can't handle precision higher than 4 places.
@@ -39,7 +39,7 @@ saveImage = True
 
 # This grabs the metadata for the specified point. These are the city, state, WFO office, and grid x and y for forecasts.
 
-# In[3]:
+# In[39]:
 
 
 # This URL grabs metadata for the given point.
@@ -57,14 +57,12 @@ gridYpoint = dataPoints['properties']['gridY']
 
 # This block collects and places it into a single variable for later use.
 
-# In[4]:
+# In[40]:
 
 
 # This grabs the hourly forecast information for the given grid point.
 api_urlForecast = "https://api.weather.gov/gridpoints/" + cwaPoint + "/" + str(gridXpoint) + "," + str(gridYpoint) +"/forecast/hourly"
 
-# This is a sample error.
-#api_urlForecast = "https://httpstat.us/503"
 dataForecast = URLhandler.URLcollectorJSON(api_urlForecast, "forecast information (JSON)")
 
 # Checks the length of the forecast to see if it was successful.
@@ -80,7 +78,7 @@ if(forecastSuccess):
 
 # Finds the closest stations to the gridpoint and sends the closest station on to the next block.
 
-# In[5]:
+# In[41]:
 
 
 # This grabs the list of the nearest stations to the grid point.
@@ -94,7 +92,7 @@ stationID = dataStations['features'][0]['properties']['stationIdentifier']
 
 # Collects the recent observations and sends it to a single variable.
 
-# In[6]:
+# In[42]:
 
 
 # Once the closest station has been found, get the observations from it.
@@ -104,27 +102,9 @@ dataStationHist = URLhandler.URLcollectorJSON(api_urlStationHist, "station histo
 dataStationHistLength = len(dataStationHist['features'])
 
 
-# Norwegian weather data.
-
-# In[7]:
-
-
-# This grabs the hourly forecast information for the given grid point.
-useNorwegian = False
-
-if(useNorwegian):
-    api_urlNorForecast = "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=" + str(lat) + "&lon=" + str(lon)
-
-    norDataForecast = URLhandler.URLcollectorJSON(api_urlNorForecast, "forecast information (JSON)")
-
-    # Extracts just the actual forecast periods from the forecast.
-    norForecastPeriods = norDataForecast['properties']['timeseries']
-    norForecastPLength = len(norForecastPeriods)
-
-
 # Collects NDFD data, primarily for use in API outages.
 
-# In[8]:
+# In[43]:
 
 
 # If the hourly API call fails, then pull from the NDFD. Takes ~1.8 seconds to run.
@@ -136,7 +116,7 @@ if(not(forecastSuccess)):
     dataNDFD = URLhandler.URLcollectorDWML(api_URL, "NDFD data (XML)")
 
 
-# In[9]:
+# In[44]:
 
 
 if(not(forecastSuccess)):
@@ -169,7 +149,7 @@ if(not(forecastSuccess)):
 
 # After the above block, internet access is no longer required. If somewhere above fails, these cells will not execute.
 
-# In[10]:
+# In[45]:
 
 
 # Naming here makes it much easier to handle in the event I want to change the names.
@@ -188,7 +168,7 @@ precipTypesName = "precipType"
 
 # This section takes the variable with the forecast data and sends it to a handful of other lists, one for each needed variable.
 
-# In[11]:
+# In[46]:
 
 
 # Checks if there is data in the forecast. Needed because of year-change 503 error.
@@ -252,48 +232,9 @@ if(forecastSuccess):
         count1 += 1
 
 
-# Norwegian forecasting data.
-
-# In[12]:
-
-
-# With the NWS issue outlined in PNS 24-66 fixed, the Norwegian plotting will be depreciated in a future update.
-if(useNorwegian):
-    # Creates the dictionary with all of the important variables.
-    # The names are defined above so I can change them much easier.
-    dictNorForecast = {timeName:        [None]*norForecastPLength,
-                       temperatureName: [None]*norForecastPLength,
-                       dewpointName:    [None]*norForecastPLength,
-                       rhName:          [None]*norForecastPLength,
-                       heatIndexName:   [None]*norForecastPLength,
-                       windChillName:   [None]*norForecastPLength,
-                       popName:         [None]*norForecastPLength,
-                       precipTypesName: [None]*norForecastPLength,
-                       windSpeedName:   [None]*norForecastPLength,
-                       windDirName:     [None]*norForecastPLength}
-
-    # Creates the DataFrame from the above dictionary.
-    dfNorForecast = pd.DataFrame(dictNorForecast)
-
-    # This section crawls through the list of forecast periods and takes out relevant information.
-    count2 = 0
-    for i in norForecastPeriods:
-        # For some of these, it is as easy as grabbing the data directly from the JSON file.
-        dfNorForecast[timeName][count2] = i['time']
-        dfNorForecast[temperatureName][count2] = (i['data']['instant']['details']['air_temperature'] * units('degC')).to('degF').magnitude
-        dfNorForecast[dewpointName][count2] = (i['data']['instant']['details']['dew_point_temperature'] * units('degC')).to('degF').magnitude
-        dfNorForecast[rhName][count2] = i['data']['instant']['details']['relative_humidity']
-        #dfNorForecast[popName][count1] = i['data']['next_6_hours']['details']['precipitation_amount']
-
-        # Pulls wind data from the API.
-        dfNorForecast[windSpeedName][count2] = i['data']['instant']['details']['wind_speed']
-        dfNorForecast[windDirName][count2] = i['data']['instant']['details']['wind_from_direction']
-        count2 += 1
-
-
 # Does similar to the above cell, but with observations instead, sending each to its respective list.
 
-# In[13]:
+# In[47]:
 
 
 # If the station has a null value for anything, it replaces with nan so math works.
@@ -357,7 +298,7 @@ for i in dataStationHist['features']:
 
 # Converts the winds from polar coordinates to Cartesian coordinates. MetPy takes in (u,v) to generate its wind barbs.
 
-# In[ ]:
+# In[48]:
 
 
 # Since the NWS returns forecasted wind directions as a set of letters, there needs to be a conversion into numerical values.
@@ -390,19 +331,6 @@ else:
             NDFDwinds[i] = ((NDFDwinds[i]*np.sin(NDFDdirection[i])), \
                             (NDFDwinds[i]*np.cos(NDFDdirection[i])),
                             (NDFDwinds[i]))
-
-if(useNorwegian):
-    #...this one calculates for Norwegian data...
-    for i in dfNorForecast[windDirName]:
-        # Checks if the program has gone through the wind direction conversion already.
-        if(type(dfNorForecast[windSpeedName][i]) != tuple):
-            # This converts the direction in degrees to radians.
-            dfNorForecast[windDirName][i] = np.radians(dfNorForecast[windDirName][i])
-
-            # This calculates the components of the wind (x and y), which is necessary for MetPy's wind barbs.
-            dfNorForecast[windSpeedName][i] = ((dfNorForecast[windSpeedName][i]*np.sin(dfNorForecast[windDirName][i])), \
-                                               (dfNorForecast[windSpeedName][i]*np.cos(dfNorForecast[windDirName][i])),
-                                               (dfNorForecast[windSpeedName][i]))
     
 # ...while this loop calculates the x and y components of the historical wind data.
 for j in range(len(dfHistory[windSpeedName])):
@@ -416,7 +344,7 @@ for j in range(len(dfHistory[windSpeedName])):
 
 # Defines the heat index function then runs it on the forecast and observations.
 
-# In[15]:
+# In[49]:
 
 
 heatIndexList = []
@@ -428,13 +356,6 @@ if(forecastSuccess):
         heatIndexList.append(fLCalc.heatIndexCalculation(dfForecast[temperatureName][i], dfForecast[rhName][i]))
     dfForecast[heatIndexName] = heatIndexList
 
-if(useNorwegian):
-    # Calculates the heat index for the Norwegian forecast.
-    heatIndexList = []
-    for i in range(len(dfNorForecast[timeName])):
-        heatIndexList.append(fLCalc.heatIndexCalculation(dfNorForecast[temperatureName][i], dfNorForecast[rhName][i]))
-    dfNorForecast[heatIndexName] = heatIndexList
-
 # Calculates the heat index for the historical data.
 heatIndexList = []
 for i in range(len(dfHistory[timeName])):
@@ -444,7 +365,7 @@ dfHistory[heatIndexName] = heatIndexList
 
 # Defines the wind chill calculation and performs it on the forecasts and observations.
 
-# In[16]:
+# In[50]:
 
 
 windChillList = []
@@ -455,13 +376,6 @@ if(forecastSuccess):
     for i in range(len(dfForecast[timeName])):
         windChillList.append(fLCalc.windChillCalculation(dfForecast[temperatureName][i], dfForecast[windSpeedName][i][2]))
     dfForecast[windChillName] = windChillList
-    
-if(useNorwegian):
-    # Goes through the forecast temperatures and wind speeds to find the future wind chills.
-    windChillList = []
-    for i in range(len(dfNorForecast[timeName])):
-        windChillList.append(fLCalc.windChillCalculation(dfNorForecast[temperatureName][i], dfNorForecast[windSpeedName][i][2]))
-    dfNorForecast[windChillName] = windChillList
 
 windChillList = []
 # Goes through the recent temperatures and wind speeds to find the past wind chills.
@@ -474,7 +388,7 @@ dfHistory[windChillName] = windChillList
 
 # The timestamps need to be parsed into a usable format for later usage. The current datetime and datetime of the UNIX epoch are found.
 
-# In[17]:
+# In[51]:
 
 
 # Parses put the timestamps into a more usable format if they are not already in timestamp type.
@@ -484,12 +398,7 @@ if(forecastSuccess):
 else:   
     NDFDtimestamp = timeHandler.timeParser(NDFDtimestamp)
 
-# Timestamp analysis for Norwegian data.
-if(useNorwegian):
-    dfNorForecast[timeName] = timeHandler.timeParser(dfNorForecast[timeName])
-        
 dfHistory[timeName] = timeHandler.timeParser(dfHistory[timeName])
-
 
 # This is used to calculate the offset that has to be applied to the rectangles to allow them to be charted.
 dateCurrent = datetime.datetime.now(datetime.UTC)
@@ -497,7 +406,7 @@ dateCurrent = datetime.datetime.now(datetime.UTC)
 
 # Clears the lists of nan values. Finds the lower and upper bounds for plotting. 
 
-# In[18]:
+# In[52]:
 
 
 # The upper and lower bounds are used to give enough clearance on the plot for the precip type boxes and the wind barbs.
@@ -527,16 +436,17 @@ else:
 
 # Finally, plots all of the data that was collected into a single plot.
 
-# In[ ]:
+# In[53]:
 
 
-plt.rcParams["figure.dpi"] = 200
+if(saveImage):
+    plt.rcParams["figure.dpi"] = 300
 fig, ax = plt.subplots(figsize=(10, 6))
 
 # Plot the historical and forecasted temperatures, dew points, and heat indexes onto the graph.
 # The order of plotting matters as the plots are layered with the last plot on top.
 # Forecasted:
-#NWS forecasts:
+# NWS forecasts:
 if(forecastSuccess):
     ax.plot(dfForecast[timeName], dfForecast[heatIndexName], color='goldenrod', linewidth=1.25, label="Heat Index")
     ax.plot(dfForecast[timeName], dfForecast[windChillName], color='blue', linewidth=1.25, label="Wind Chill")
@@ -547,13 +457,7 @@ else:
     ax.plot(NDFDtimestamp, NDFDapparent, color='firebrick', linewidth=1.25, label="Apparent Temperature", linestyle='dashed')
     ax.plot(NDFDtimestamp, NDFDdews, color='green', linewidth=1.5, label="Dew Point")
     ax.plot(NDFDtimestamp, NDFDtemp, color='red', linewidth=1.5, label="Temperature")
-#Norwegian:
-if(useNorwegian):
-    norLineStyle = "dotted"
-    ax.plot(dfNorForecast[timeName], dfNorForecast[heatIndexName], color='goldenrod', linewidth=1, linestyle=norLineStyle)
-    ax.plot(dfNorForecast[timeName], dfNorForecast[windChillName], color='blue', linewidth=1, linestyle=norLineStyle)
-    ax.plot(dfNorForecast[timeName], dfNorForecast[dewpointName], color='green', linewidth=1.25, linestyle=norLineStyle)
-    ax.plot(dfNorForecast[timeName], dfNorForecast[temperatureName], color='red', linewidth=1.25, linestyle=norLineStyle)
+
 # Historical:
 markerStyle = dict(marker=".")
 ax.plot(dfHistory[timeName], dfHistory[heatIndexName], color='goldenrod', **markerStyle, linewidth=0)
@@ -636,7 +540,6 @@ else:
 # or farther apart, depending on the station.
 hoursBetweenWind = 4
 timestampStored = dfHistory[timeName][0]
-#count3 = 0
 for k in range(len(dfHistory[windSpeedName])):
     # If the difference in time since the last plotted barb is greater than six hours (21,600 seconds), plot a wind barb.
     if((timestampStored - dfHistory[timeName][k]).total_seconds() >= hoursBetweenWind * 3600):
@@ -645,8 +548,6 @@ for k in range(len(dfHistory[windSpeedName])):
 
         # Reset the timestamp for comparison.
         timestampStored = dfHistory[timeName][k]
-
-    #count3 += 1
 
 # Set the text sizing. Used for the title and axis sizes.
 title_kwargs = dict(ha='center', va='center', fontsize=15)
