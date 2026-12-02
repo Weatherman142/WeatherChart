@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[1]:
+# In[36]:
 
 
 import numpy as np
@@ -16,7 +16,7 @@ import modules.timeHandler as timeHandler
 import modules.darkMode as darkPlotting
 
 
-# In[2]:
+# In[37]:
 
 
 # Rounding is performed because the NWS API can't handle precision higher than 4 places.
@@ -51,7 +51,7 @@ axisColor = "xkcd:light grey"
 legendSetting = ((0, -0.65), 6, backgroundColor, axisColor)
 
 
-# In[3]:
+# In[38]:
 
 
 # General weather variable names that apply to all of the models.
@@ -84,7 +84,7 @@ colorName = "lineColor"
 linewidthName = "linewidth"
 
 
-# In[4]:
+# In[39]:
 
 
 # Names of variables relevant to the storm-relative helicity math.
@@ -112,7 +112,7 @@ s700hPa = "wind_speed_700hPa"
 s500hPa = "wind_speed_500hPa"
 
 
-# In[5]:
+# In[40]:
 
 
 # Model names as defined by the open-meteo API.
@@ -140,7 +140,7 @@ KMAname = "kma_seamless"
 ARPEGEname = "arpege_seamless"
 
 
-# In[6]:
+# In[41]:
 
 
 #"dwd_icon_eps_ensemble_mean_seamless,ncep_gefs_ensemble_mean_seamless,ecmwf_ifs025_ensemble_mean,google_weathernext2_ensemble_mean"
@@ -154,7 +154,7 @@ ECMWFensName = "ecmwf_ifs025_ensemble_mean"
 GDMIname = "google_weathernext2_ensemble_mean"
 
 
-# In[7]:
+# In[42]:
 
 
 # Sets up the URL with the requested variables.
@@ -173,7 +173,7 @@ SRH3variableUnits = "&wind_speed_unit=ms"
 SRH1variableUnits = "&wind_speed_unit=ms"
 
 # Enter in the number of forecast days. Must be an integer between 1 and 16.
-forecastDays = int(4)
+forecastDays = int(16)
 forecastDayURL = "&forecast_days=" + str(forecastDays)
 
 # The automated plotter has issues with the first of a month, so the days per tick is set manually.
@@ -197,7 +197,7 @@ api_URL_forecasting_SRH3 = api_URL_base + urlLatLon + SRH3variableNames + SRH3va
 api_URL_forecasting_SRH1 = api_URL_base + urlLatLon + SRH1variableNames + SRH1variableUnits + forecastDayURL
 
 
-# In[8]:
+# In[43]:
 
 
 # Unified model collection system.
@@ -210,7 +210,7 @@ dataModels = URLhandler.URLcollectorJSON(api_URL_total, 'all models')
 dataModelsEns = URLhandler.URLcollectorJSON(api_URL_total_ens, 'all ensembles')
 
 
-# In[9]:
+# In[44]:
 
 
 # Storm-relative helicity (0-3 km) data acquistion.
@@ -219,7 +219,7 @@ api_URL_SRH3 = api_URL_forecasting_SRH3 + "&models=" + ','.join([ECMWFname, GFSn
 dataSRH3 = URLhandler.URLcollectorJSON(api_URL_SRH3, "SRH3 forecast data")
 
 
-# In[10]:
+# In[45]:
 
 
 # Storm-relative helicity (0-1 km) data acquistion.
@@ -228,19 +228,19 @@ api_URL_SRH1 = api_URL_forecasting_SRH1 + "&models="+GFSname+","+HRRRname+","+GE
 dataSRH1 = URLhandler.URLcollectorJSON(api_URL_SRH1, "SRH1 forecast data")
 
 
-# In[11]:
+# In[46]:
 
 
 print("Data downloaded.")
 
 
-# In[12]:
+# In[47]:
 
 
 dataLength = max(len(dataModels['hourly']['time']), len(dataSRH1['hourly']['time']), len(dataSRH3['hourly']['time']))
 
 
-# In[13]:
+# In[48]:
 
 
 # Common dictionary format for all forecasts.
@@ -319,7 +319,7 @@ GDMIdataframe = pd.DataFrame(dictForecast)
 meanDataframe = pd.DataFrame(dictForecast)
 
 
-# In[14]:
+# In[49]:
 
 
 # Severe parameter calculation (SRH, EHI, LCL, STP).
@@ -486,7 +486,7 @@ def STPcalculator(dataFrameIn):
     return STPvalueList
 
 
-# In[15]:
+# In[50]:
 
 
 # DataFrameManager function and related functions.
@@ -593,7 +593,7 @@ def SRH1frameManager(dataFrameIn, dataFrameOut, modelName):
     return dataFrameOut
 
 
-# In[16]:
+# In[51]:
 
 
 # All of the plots here have a few common attributes, so a function is useful.
@@ -607,14 +607,14 @@ def plotFormatter (i):
     return i
 
 
-# In[17]:
+# In[52]:
 
 
 linewidth = 0.80
 NBMlinewidth = 1.25
 
 
-# In[18]:
+# In[53]:
 
 
 # NOAA model data (GFS, GFS_GC, HRRR, NBM) processing.
@@ -656,7 +656,7 @@ if(('temperature_2m_' + NBMname) in dataModels['hourly']):
 NBMdataframe[linewidthName] = NBMlinewidth
 
 
-# In[19]:
+# In[54]:
 
 
 # European Centre for Medium-Range Forecast model data (ECMWF, ECMWF_AI) processing.
@@ -676,7 +676,7 @@ if(('temperature_2m_' + ECMWF_AIname) in dataModels['hourly']):
 ECMWF_AIdataframe[linewidthName] = linewidth
 
 
-# In[20]:
+# In[55]:
 
 
 # Environment Canada model data (GDPS, RDPS, HDRPS) processing.
@@ -703,7 +703,7 @@ if(('temperature_2m_' + HRDPSname) in dataModels['hourly']):
 HRDPSdataframe[linewidthName] = linewidth
 
 
-# In[21]:
+# In[56]:
 
 
 # DWD model data (ICON) processing.
@@ -717,7 +717,7 @@ if(('temperature_2m_' + ICONname) in dataModels['hourly']):
 ICONdataframe[linewidthName] = linewidth
 
 
-# In[22]:
+# In[57]:
 
 
 # UK Met Office model data (UKMET) processing.
@@ -731,7 +731,7 @@ if(('temperature_2m_' + UKMETname) in dataModels['hourly']):
 UKMETdataframe[linewidthName] = linewidth
 
 
-# In[23]:
+# In[58]:
 
 
 # Bureau of Meteorology model data (BOM) processing.
@@ -743,7 +743,7 @@ if(('temperature_2m_' + BOMname) in dataModels['hourly']):
 BOMdataframe[linewidthName] = linewidth
 
 
-# In[24]:
+# In[59]:
 
 
 # Korean Meteorological Agency model data (KMA) processing.
@@ -755,7 +755,7 @@ if(('temperature_2m_' + KMAname) in dataModels['hourly']):
 KMAdataframe[linewidthName] = linewidth
 
 
-# In[25]:
+# In[60]:
 
 
 # Meteo-France model data (ARPEGE) processing.
@@ -768,7 +768,7 @@ if(('temperature_2m_' + ARPEGEname) in dataModels['hourly']):
 ARPEGEdataframe[linewidthName] = linewidth
 
 
-# In[26]:
+# In[61]:
 
 
 # Ensemble means processing.
@@ -801,7 +801,7 @@ if(('temperature_2m_' + ICONensName) in dataModelsEns['hourly']):
 ICONensDataframe[linewidthName] = linewidth
 
 
-# In[27]:
+# In[62]:
 
 
 # Sets up the timestamps, model name, color, and linewidth for the mean plots.
@@ -813,7 +813,7 @@ meanDataframe[linewidthName] = NBMlinewidth
 meanMarkerStyle = dict(marker='.', markersize=meanDataframe[linewidthName][0]*2, linewidth=0, color=meanDataframe[colorName][0])
 
 
-# In[28]:
+# In[63]:
 
 
 # Sets which models are plotted and in what order.
@@ -860,7 +860,7 @@ variableList = (temperatureName,
                 STPname)
 
 
-# In[29]:
+# In[64]:
 
 
 # Finds the mean of all of the variables for each time step.
@@ -885,17 +885,18 @@ meanDataframe[rainTotalName]   = np.cumsum(meanDataframe[rainName])
 meanDataframe[snowTotalName]   = np.cumsum(meanDataframe[snowName])
 
 
-# In[30]:
+# In[65]:
 
 
 print("Data processed.")
 
 
-# In[31]:
+# In[72]:
 
 
 # Plots temperature, dew point, apparent temperature, relative humidity, and cloud cover.
-plt.rcParams["figure.dpi"] = plotDPI
+if(saveImage):
+    plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3, ax4, ax5) = plt.subplots(5, figsize=(10,15))
 
@@ -907,32 +908,26 @@ if(darkMode):
         
 # Iterates through the list of DataFrames. Much easier to work with than listing all of them out.
 # Then plots the average of all of the models.
-# Plots 2-meter air temperatures.
 for i in dataFrameList:
+    # Plots 2-meter air temperatures.
     ax1.plot(i[timeName], i[temperatureName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax1.plot(meanDataframe[timeName], meanDataframe[temperatureName], **meanMarkerStyle)
 
-# Plots 2-meter dew point temperatures.
-# Some models (GFS-GC) lack dew point information.
-for i in dataFrameList:
+    # Plots 2-meter dew point temperatures.
     ax2.plot(i[timeName], i[dewpointName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax2.plot(meanDataframe[timeName], meanDataframe[dewpointName], **meanMarkerStyle)
 
-# Plots 2-meter apparent ("feels like") temperatures.
-# Some models (GFS-GC) lack apparent temperature information.
-for i in dataFrameList:
+    # Plots 2-meter apparent ("feels like") temperatures.
     ax3.plot(i[timeName], i[feelsLikeName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax3.plot(meanDataframe[timeName], meanDataframe[feelsLikeName], **meanMarkerStyle)
 
-# Plots 2-meter relative humidities.
-# Some models (GFS-GC) lack relative humidity information.
-for i in dataFrameList:
+    # Plots 2-meter relative humidities.
     ax4.plot(i[timeName], i[rhName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax4.plot(meanDataframe[timeName], meanDataframe[rhName], **meanMarkerStyle)
 
-# Plots total cloud cover data.
-for i in dataFrameList:
+    # Plots total cloud cover data.
     ax5.plot(i[timeName], i[cloudCoverName], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
+
+ax1.plot(meanDataframe[timeName], meanDataframe[temperatureName], **meanMarkerStyle)
+ax2.plot(meanDataframe[timeName], meanDataframe[dewpointName], **meanMarkerStyle)
+ax3.plot(meanDataframe[timeName], meanDataframe[feelsLikeName], **meanMarkerStyle)
+ax4.plot(meanDataframe[timeName], meanDataframe[rhName], **meanMarkerStyle)
 ax5.plot(meanDataframe[timeName], meanDataframe[cloudCoverName], **meanMarkerStyle, label=meanDataframe[modelName][0])
 
 # Sets y-labels and title.
@@ -973,11 +968,12 @@ else:
     plt.show()
 
 
-# In[32]:
+# In[74]:
 
 
 # Plots wind speed, wind gust, wind direction, and sea-level pressure.
-plt.rcParams["figure.dpi"] = plotDPI
+if(saveImage):
+    plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3) = plt.subplots(3, figsize=(10,9))
 
@@ -988,20 +984,19 @@ if(darkMode):
         darkPlotting.darkPlot(i, backgroundColor, axisColor)
 
 # Iterates through the list of DataFrames. Much easier to work with than listing all of them out.
-# Plots wind speed information.
 for i in dataFrameList:
+    # Plots wind speed information.
     ax1.plot(i[timeName], i[windSpeedName], color=i[colorName][0], linewidth=i[linewidthName][0])
     ax1.plot(i[timeName], i[windGustsName], color=i[colorName][0], linewidth=i[linewidthName][0]/1.5, linestyle="dotted")
 
-# Plots wind direction information. Plots as dots due to the wrapping between 0° and 359.9°.
-# Mean wind direction is not plotted due to inherent issues with calculating the mean.
-for i in dataFrameList:
+    # Plots wind direction information. Plots as dots due to the wrapping between 0° and 359.9°.
+    # Mean wind direction is not plotted due to inherent issues with calculating the mean.
     markerStyle = dict(marker='.', markersize=i[linewidthName][0]*5, linewidth=0)
     ax2.plot(i[timeName], i[windDirName], color=i[colorName][0], **markerStyle)
 
-# Plots sea-level pressure data.
-for i in dataFrameList:
+    # Plots sea-level pressure data.
     ax3.plot(i[timeName], i[pressureMSLname], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
+
 ax3.plot(meanDataframe[timeName], meanDataframe[pressureMSLname], **meanMarkerStyle)
 
 ax1.set_title("Wind Forecast Data" + placeName)
@@ -1009,7 +1004,6 @@ ax1.set_ylabel("Wind Speed/Gusts ($mph$)")
 ax2.set_ylabel("Wind Direction (°)")
 ax3.set_ylabel("Sea-Level Pressure ($hPa$)")
 ax3.set_xlabel("Time of Forecast (UTC)")
-
 
 # Iteratively grids then sets the plot to a normal amount of days per tick.
 # Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
@@ -1034,11 +1028,12 @@ else:
     plt.show()
 
 
-# In[33]:
+# In[73]:
 
 
 # Plots rainfall, snowfall, rain accumulation, and snow accumulation.
-plt.rcParams["figure.dpi"] = plotDPI
+if(saveImage):
+    plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3, ax4) = plt.subplots(4, figsize=(10,12))
 
@@ -1049,24 +1044,22 @@ if(darkMode):
         darkPlotting.darkPlot(i, backgroundColor, axisColor)
         
 # Iterates through the list of DataFrames. Much easier to work with than listing all of them out.
-# Plots rainfall rate information.
 for i in dataFrameList:
+    # Plots rainfall rate information.
     ax1.plot(i[timeName], i[rainName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax1.plot(meanDataframe[timeName], meanDataframe[rainName], **meanMarkerStyle)
 
-# Plots snowfall rate information.
-for i in dataFrameList:
+    # Plots snowfall rate information.
     ax2.plot(i[timeName], i[snowName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax2.plot(meanDataframe[timeName], meanDataframe[snowName], **meanMarkerStyle)
 
-# Plots rain accumulation.
-for i in dataFrameList:
+    # Plots rain accumulation.
     ax3.plot(i[timeName], i[rainTotalName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax3.plot(meanDataframe[timeName], meanDataframe[rainTotalName], **meanMarkerStyle)
 
-# Plots snow accumulation.
-for i in dataFrameList:
+    # Plots snow accumulation.
     ax4.plot(i[timeName], i[snowTotalName], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
+
+ax1.plot(meanDataframe[timeName], meanDataframe[rainName], **meanMarkerStyle)
+ax2.plot(meanDataframe[timeName], meanDataframe[snowName], **meanMarkerStyle)
+ax3.plot(meanDataframe[timeName], meanDataframe[rainTotalName], **meanMarkerStyle)
 ax4.plot(meanDataframe[timeName], meanDataframe[snowTotalName], **meanMarkerStyle, label=meanDataframe[modelName][0])
 
 ax1.set_title("Precipitation Totals" + placeName)
@@ -1075,7 +1068,6 @@ ax2.set_ylabel("Snow Rate ($in/hr$)")
 ax3.set_ylabel("Rain Total ($inches$)")
 ax4.set_ylabel("Snow Total ($inches$)")
 ax4.set_xlabel("Time of Forecast (UTC)")
-
 
 # Iteratively grids then sets the plot to a normal amount of days per tick.
 # Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
@@ -1094,11 +1086,12 @@ else:
     plt.show()
 
 
-# In[34]:
+# In[77]:
 
 
 # Plots CAPE, CIN, SRH1, SRH3, LCL height, EHI, and STP.
-plt.rcParams["figure.dpi"] = plotDPI
+if(saveImage):
+    plt.rcParams["figure.dpi"] = plotDPI
 plt.rcParams["xtick.labelsize"] = 8
 fig, (ax1, ax2, ax3, ax4, ax5, ax6) = plt.subplots(6, figsize=(10,18))
 
@@ -1109,52 +1102,40 @@ if(darkMode):
         darkPlotting.darkPlot(i, backgroundColor, axisColor)
 
 # Iterates through the list of DataFrames. Much easier to work with than listing all of them out.
-# Plots Convective Available Potential Energy (CAPE).
 for i in dataFrameList:
+    # Plots Convective Available Potential Energy (CAPE).
     ax1.plot(i[timeName], i[CAPErawName], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax1.plot(meanDataframe[timeName], meanDataframe[CAPEname], **meanMarkerStyle)
 
-# Plots Convective Inhibition (CIN).
-#markerStyle = dict(marker='.', markersize=4, linewidth=0)
-# for i in dataFrameList:
-#     ax2.plot(i[timeName], i[CINname], color=i[colorName][0], linewidth=i[linewidthName][0])
-# ax2.plot(meanDataframe[timeName], meanDataframe[CINname], **meanMarkerStyle)
-
-# Plots Storm-Relative Helicity (SRH1).
-for i in dataFrameList:
+    # Plots Storm-Relative Helicity (SRH1).
     ax2.plot(i[timeName], i[SRH1name], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
-ax2.plot(meanDataframe[timeName], meanDataframe[SRH1name], **meanMarkerStyle)
 
-# Plots Storm-Relative Helicity (SRH3).
-for i in dataFrameList:
+    # Plots Storm-Relative Helicity (SRH3).
     ax3.plot(i[timeName], i[SRH3name], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
-ax3.plot(meanDataframe[timeName], meanDataframe[SRH3name], **meanMarkerStyle)
 
-# Plots LCL height.
-for i in dataFrameList:
+    # Plots LCL height.
     ax4.plot(i[timeName], i[LCLname], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax4.plot(meanDataframe[timeName], meanDataframe[LCLname], **meanMarkerStyle)
 
-# Plots Energy-Helicity Index (EHI).
-for i in dataFrameList:
+    # Plots Energy-Helicity Index (EHI).
     ax5.plot(i[timeName], i[EHIname], color=i[colorName][0], linewidth=i[linewidthName][0])
-ax5.plot(meanDataframe[timeName], meanDataframe[EHIname], **meanMarkerStyle)
 
-# Plots Significant Tornado Parameter (STP).
-for i in dataFrameList:
+    # Plots Significant Tornado Parameter (STP).
     ax6.plot(i[timeName], i[STPname], color=i[colorName][0], linewidth=i[linewidthName][0], label=i[modelName][0])
+
+ax1.plot(meanDataframe[timeName], meanDataframe[CAPEname], **meanMarkerStyle)
+ax2.plot(meanDataframe[timeName], meanDataframe[SRH1name], **meanMarkerStyle)
+ax3.plot(meanDataframe[timeName], meanDataframe[SRH3name], **meanMarkerStyle)
+ax4.plot(meanDataframe[timeName], meanDataframe[LCLname], **meanMarkerStyle)
+ax5.plot(meanDataframe[timeName], meanDataframe[EHIname], **meanMarkerStyle)
 ax6.plot(meanDataframe[timeName], meanDataframe[STPname], **meanMarkerStyle, label=meanDataframe[modelName][0])
 
 ax1.set_title("Severe Forecast Data" + placeName)
 ax1.set_ylabel("CAPE ($J/kg$)")
-#ax2.set_ylabel("CIN ($J/kg$)")
 ax2.set_ylabel("SRH1 ($m^2/s^2$)")
 ax3.set_ylabel("SRH3 ($m^2/s^2$)")
 ax4.set_ylabel("LCL Height ($m$)")
 ax5.set_ylabel("Energy-Helicity Index")
 ax6.set_ylabel("Significant Tornado")
 ax6.set_xlabel("Time of Forecast (UTC)")
-
 
 # Iteratively grids then sets the plot to a normal amount of days per tick.
 # Fixes an issue where the first day of month appears regardless of what matplotlib suggests.
@@ -1174,7 +1155,7 @@ else:
     plt.show()
 
 
-# In[35]:
+# In[70]:
 
 
 if(saveImage):
